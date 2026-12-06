@@ -4,6 +4,11 @@ import {Still, registerRoot} from 'remotion';
 import {POSTER_PADRAO, PosterLiga} from './PosterLiga';
 import '../fontes';
 
-const RaizPoster: React.FC = () => <Still id="PosterLiga" component={PosterLiga} width={1080} height={1920} defaultProps={POSTER_PADRAO} />;
+const RaizPoster: React.FC = () => (
+  <>
+    <Still id="PosterLiga" component={PosterLiga} width={1080} height={1920} defaultProps={POSTER_PADRAO} />
+    <Still id="PosterLigaHorizontal" component={PosterLiga} width={1920} height={1080} defaultProps={POSTER_PADRAO} />
+  </>
+);
 
 registerRoot(RaizPoster);

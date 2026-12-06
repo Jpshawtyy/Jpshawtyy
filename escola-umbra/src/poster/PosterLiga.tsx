@@ -3,7 +3,7 @@
 // Os textos vêm por props para reaproveitar em outros torneios.
 
 import React from 'react';
-import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useVideoConfig} from 'remotion';
 import {FONTE_MONO, FONTE_TEXTO, FONTE_TITULO} from '../fontes';
 
 export type PropsPoster = {
@@ -188,12 +188,12 @@ const Brilho: React.FC = () => (
   </>
 );
 
-const Faiscas: React.FC = () => (
+const Faiscas: React.FC<{L: number; A: number; cx: number; cy: number}> = ({L, A, cx, cy}) => (
   <>
-    {Array.from({length: 110}, (_, i) => {
-      const x = acaso(i) * 1080;
-      const y = 120 + acaso(i + 500) * 1450;
-      const perto = Math.hypot(x - CX, y - MED_Y) < 380;
+    {Array.from({length: Math.round((L * A) / 18000)}, (_, i) => {
+      const x = acaso(i) * L;
+      const y = A * 0.06 + acaso(i + 500) * A * 0.76;
+      const perto = Math.hypot(x - cx, y - cy) < 380;
       const t = 2 + acaso(i + 900) * (i % 9 === 0 ? 10 : 4);
       const desfoque = i % 9 === 0 ? 3 : 0;
       const cor = acaso(i + 77) > 0.8 ? '#ff8a4a' : acaso(i + 33) > 0.5 ? '#ffd889' : OURO;
@@ -208,7 +208,7 @@ const Faiscas: React.FC = () => (
             height: t,
             borderRadius: '50%',
             background: cor,
-            opacity: (perto ? 0.95 : 0.35 + acaso(i + 4) * 0.6) * (y > 1500 ? 0.5 : 1),
+            opacity: (perto ? 0.95 : 0.35 + acaso(i + 4) * 0.6) * (y > A * 0.78 ? 0.5 : 1),
             boxShadow: `0 0 ${t * 3}px ${cor}`,
             filter: desfoque ? `blur(${desfoque}px)` : undefined,
           }}
@@ -218,8 +218,8 @@ const Faiscas: React.FC = () => (
   </>
 );
 
-const Grao: React.FC = () => (
-  <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, mixBlendMode: 'overlay', opacity: 0.22}}>
+const Grao: React.FC<{L: number; A: number}> = ({L, A}) => (
+  <svg width={L} height={A} style={{position: 'absolute', inset: 0, mixBlendMode: 'overlay', opacity: 0.22}}>
     <filter id="grao">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} stitchTiles="stitch" />
       <feColorMatrix type="saturate" values="0" />
@@ -251,10 +251,9 @@ const TituloOuro: React.FC<{texto: string; tamanho: number}> = ({texto, tamanho}
   );
 };
 
-export const PosterLiga: React.FC<PropsPoster> = (p) => (
-  <AbsoluteFill style={{backgroundColor: PRETO, overflow: 'hidden'}}>
-    {/* vinheta e brilho vermelho vindo de baixo */}
-    <div style={{position: 'absolute', left: -300, top: 1300, width: 1680, height: 900, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(214,51,74,0.55) 0%, rgba(214,51,74,0.18) 40%, transparent 70%)', filter: 'blur(20px)'}} />
+// A cena do medalhão (holofote, fumaça, anéis, cartas e medalhão), desenhada no espaço do pôster vertical.
+const Cena: React.FC = () => (
+  <>
     <Holofote />
     <Fumaca />
     <Aneis />
@@ -265,27 +264,60 @@ export const PosterLiga: React.FC<PropsPoster> = (p) => (
     {/* sombra do medalhão no chão */}
     <div style={{position: 'absolute', left: CX - 230, top: 850, width: 460, height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,0,0,0.75), transparent 70%)'}} />
     <Medalhao />
-    <Faiscas />
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,0.75) 100%)'}} />
-
-    {/* topo */}
-    <div style={{position: 'absolute', left: 0, width: 1080, top: 262, textAlign: 'center', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 34, letterSpacing: '0.42em', color: OURO, textShadow: '0 0 20px rgba(232,184,74,0.4)'}}>
-      {p.topo}
-    </div>
-
-    {/* bloco do título */}
-    <div style={{position: 'absolute', left: 0, width: 1080, top: 928, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-      <div style={{transform: 'skewX(-12deg)', background: VERMELHO, padding: '10px 34px', boxShadow: '0 10px 30px rgba(214,51,74,0.45)'}}>
-        <div style={{transform: 'skewX(12deg)', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 40, letterSpacing: '0.22em', color: CREME}}>{p.tag}</div>
-      </div>
-      <div style={{marginTop: 18, fontFamily: FONTE_TITULO, fontSize: 132, lineHeight: 0.92, color: CREME, transform: 'skewX(-10deg)', textShadow: '0 8px 30px rgba(0,0,0,0.8)'}}>{p.linha1}</div>
-      <TituloOuro texto={p.linha2} tamanho={212} />
-      <div style={{marginTop: 18, fontFamily: FONTE_MONO, fontWeight: 600, fontSize: 54, letterSpacing: '0.34em', color: CREME, paddingLeft: '0.34em'}}>{p.data}</div>
-      <div style={{marginTop: 22, padding: '18px 44px', border: `3px solid ${OURO}`, borderRadius: 6, background: 'rgba(8,8,10,0.6)', boxShadow: `0 0 26px rgba(232,184,74,0.25), inset 0 0 18px rgba(232,184,74,0.12)`, fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 38, letterSpacing: '0.16em', color: CREME}}>
-        {p.botao}
-      </div>
-      <div style={{marginTop: 20, fontFamily: FONTE_TEXTO, fontWeight: 500, fontSize: 28, letterSpacing: '0.12em', color: '#8d8a86'}}>{p.rodape}</div>
-    </div>
-    <Grao />
-  </AbsoluteFill>
+  </>
 );
+
+const Bloco: React.FC<{p: PropsPoster; topo?: boolean; escala?: number}> = ({p, topo, escala = 1}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+    {topo ? (
+      <div style={{marginBottom: 34 * escala, fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 30 * escala, letterSpacing: '0.36em', paddingLeft: '0.36em', color: OURO, textShadow: '0 0 20px rgba(232,184,74,0.4)', whiteSpace: 'nowrap'}}>{p.topo}</div>
+    ) : null}
+    <div style={{transform: 'skewX(-12deg)', background: VERMELHO, padding: `${10 * escala}px ${34 * escala}px`, boxShadow: '0 10px 30px rgba(214,51,74,0.45)'}}>
+      <div style={{transform: 'skewX(12deg)', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 40 * escala, letterSpacing: '0.22em', color: CREME}}>{p.tag}</div>
+    </div>
+    <div style={{marginTop: 18 * escala, fontFamily: FONTE_TITULO, fontSize: 132 * escala, lineHeight: 0.92, color: CREME, transform: 'skewX(-10deg)', textShadow: '0 8px 30px rgba(0,0,0,0.8)'}}>{p.linha1}</div>
+    <TituloOuro texto={p.linha2} tamanho={212 * escala} />
+    <div style={{marginTop: 18 * escala, fontFamily: FONTE_MONO, fontWeight: 600, fontSize: 54 * escala, letterSpacing: '0.34em', color: CREME, paddingLeft: '0.34em'}}>{p.data}</div>
+    <div style={{marginTop: 22 * escala, padding: `${18 * escala}px ${44 * escala}px`, border: `3px solid ${OURO}`, borderRadius: 6, background: 'rgba(8,8,10,0.6)', boxShadow: `0 0 26px rgba(232,184,74,0.25), inset 0 0 18px rgba(232,184,74,0.12)`, fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 38 * escala, letterSpacing: '0.16em', color: CREME}}>
+      {p.botao}
+    </div>
+    <div style={{marginTop: 20 * escala, fontFamily: FONTE_TEXTO, fontWeight: 500, fontSize: 28 * escala, letterSpacing: '0.12em', color: '#8d8a86'}}>{p.rodape}</div>
+  </div>
+);
+
+export const PosterLiga: React.FC<PropsPoster> = (p) => {
+  const {width: L, height: A} = useVideoConfig();
+  const horizontal = L > A;
+  // no horizontal, a cena do medalhão vai para a esquerda e o texto para a direita
+  const dx = horizontal ? 60 : 0;
+  const dy = horizontal ? -80 : 0;
+  return (
+    <AbsoluteFill style={{backgroundColor: PRETO, overflow: 'hidden'}}>
+      {/* brilho vermelho vindo de baixo */}
+      <div style={{position: 'absolute', left: -300, top: A - 620, width: L + 600, height: 900, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(214,51,74,0.55) 0%, rgba(214,51,74,0.18) 40%, transparent 70%)', filter: 'blur(20px)'}} />
+      {horizontal ? (
+        <div style={{position: 'absolute', left: L * 0.72 - 500, top: A * 0.45 - 400, width: 1000, height: 800, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(232,184,74,0.10), transparent 65%)', filter: 'blur(20px)'}} />
+      ) : null}
+      <div style={{position: 'absolute', left: dx, top: dy, width: 1080, height: 1920}}>
+        <Cena />
+      </div>
+      <Faiscas L={L} A={A} cx={CX + dx} cy={MED_Y + dy} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at ${horizontal ? '35% 45%' : '50% 45%'}, transparent 45%, rgba(0,0,0,0.75) 100%)`}} />
+      {horizontal ? (
+        <div style={{position: 'absolute', left: 1080, width: 800, top: 0, height: A, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
+          <Bloco p={p} topo escala={0.92} />
+        </div>
+      ) : (
+        <>
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 262, textAlign: 'center', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 34, letterSpacing: '0.42em', color: OURO, textShadow: '0 0 20px rgba(232,184,74,0.4)'}}>
+            {p.topo}
+          </div>
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 928}}>
+            <Bloco p={p} />
+          </div>
+        </>
+      )}
+      <Grao L={L} A={A} />
+    </AbsoluteFill>
+  );
+};
