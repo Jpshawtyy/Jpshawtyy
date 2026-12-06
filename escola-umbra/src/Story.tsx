@@ -121,7 +121,11 @@ const Capa: React.FC<PropsStory> = ({serie, pagina, marca = MARCA}) => {
         ) : null}
       </div>
       <div style={{position: 'absolute', left: 0, width: L, top: 1440, textAlign: 'center', fontFamily: FONTE_TEXTO, fontWeight: 600, fontSize: 36, color: CORES.texto, opacity: 0.85 * toca, transform: `translateX(${animado ? Math.sin(quadro / 6) * 8 : 0}px)`}}>
-        toca pra passar →
+        {pagina.nota ? (
+          <span style={{display: 'inline-block', background: CORES.fundo, boxShadow: `inset 0 0 0 4px ${CORES.ouro}`, padding: '18px 40px', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 40, letterSpacing: '0.12em', textTransform: 'uppercase'}}>{pagina.nota}</span>
+        ) : (
+          'toca pra passar →'
+        )}
       </div>
       <Marca texto={marca} />
       {animado ? (
