@@ -16,7 +16,8 @@
     "tipos": "tsc --noEmit",
     "trecho": "tsx scripts/trecho.ts",
     "stories": "tsx scripts/stories.ts",
-    "clipe": "tsx scripts/clipe.ts"
+    "clipe": "tsx scripts/clipe.ts",
+    "poster": "tsx scripts/poster.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
